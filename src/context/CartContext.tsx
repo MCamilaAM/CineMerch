@@ -2,7 +2,6 @@
 
 import { publicCoupons } from "@/lib/checkout-options";
 import React, { createContext, useContext, useState, useEffect } from "react";
-import confetti from "canvas-confetti";
 import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
 
 export interface CartItem {
@@ -118,16 +117,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const amountForFreeShipping = Math.max(0, FREE_SHIPPING_GOAL - subtotal);
   const hasFreeShipping = subtotal >= FREE_SHIPPING_GOAL;
 
-  // Trigger celebration confetti when reaching free shipping for the first time
+  // Notify when reaching free shipping for the first time.
   const [celebratedShipping, setCelebratedShipping] = useState(false);
   useEffect(() => {
     if (hasFreeShipping && !celebratedShipping && subtotal > 0) {
-      confetti({
-        particleCount: 60,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#b91c1c", "#f59e0b", "#f87171", "#ffffff"],
-      });
       showToast("¡Envío Gratis Desbloqueado! 🚚🎬", "Superaste los $150.000 COP en tu pedido de coleccionista.");
       setCelebratedShipping(true);
     } else if (!hasFreeShipping) {
