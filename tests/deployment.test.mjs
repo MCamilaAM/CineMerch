@@ -74,6 +74,7 @@ test("la migración de comprobantes conserva una base con solo 0_init", async ()
     success(command(["scripts/deploy-db.mjs"], env));
     assert.deepEqual(await client.product.findUnique({ where: { id: before.id } }), before);
     assert.equal(await client.paymentReceipt.count(), 0);
+    assert.equal(await client.privacyRequest.count(), 0);
     success(command(["scripts/deploy-db.mjs"], env));
     assert.deepEqual(await client.product.findUnique({ where: { id: before.id } }), before);
   });

@@ -5,6 +5,7 @@ import { adminTokenChangedEvent, adminTokenKey } from "@/lib/admin-access";
 import AdminPaymentActions from "@/components/AdminPaymentActions";
 import AdminPaymentReceipt from "@/components/AdminPaymentReceipt";
 import { requiresPaymentReceipt } from "@/lib/payment-receipt";
+import AdminPrivacyRequests from "@/components/AdminPrivacyRequests";
 import {
   TrendingUp,
   Package,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState<"kpis" | "orders" | "products" | "leads">("kpis");
+  const [activeTab, setActiveTab] = useState<"kpis" | "orders" | "products" | "leads" | "privacy">("kpis");
   const [orders, setOrders] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -308,7 +309,13 @@ export default function AdminPage() {
               {leads.length}
             </span>
           </button>
+          <button type="button" onClick={() => setActiveTab("privacy")}
+            className={`px-4 py-2 rounded-xl font-bold transition-all ${activeTab === "privacy" ? "bg-amber-400 text-cine-950 shadow" : "text-zinc-400 hover:text-white"}`}>
+            Solicitudes de privacidad
+          </button>
         </div>
+
+        {activeTab === "privacy" && <AdminPrivacyRequests key={token} token={token} />}
 
         {/* TAB 1: KPIS & METRICS */}
         {activeTab === "kpis" && (
