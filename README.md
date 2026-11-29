@@ -14,6 +14,16 @@ La integración aplica la preferencia de analítica antes de iniciar Google; pub
 
 El monitor, su botón flotante y la captura local de eventos se habilitan únicamente después de aplicar un token administrativo válido en `/admin`. El servidor valida el token antes de mostrar el monitor y vuelve a validarlo antes de limpiar. Al retirar o invalidar el token, o si falla su verificación, el monitor completo se oculta. La limpieza afecta solo los eventos en memoria de esa página; no modifica pedidos, SQLite ni GA4. La preferencia de analítica externa es independiente del acceso administrativo al monitor.
 
+## Solicitudes de privacidad por correo
+
+El contacto predeterminado es **cinemerchsolicitudes@gmail.com**, configurable mediante `CINEMERCH_PRIVACY_EMAIL`. `/privacidad#solicitudes` ofrece plantillas para consulta, rectificación, supresión y revocación. Los enlaces `mailto:` abren el cliente del usuario: la solicitud solo se envía cuando este la manda desde su correo. La versión de la política vigente es `2026-11-28`; los registros históricos mantienen su versión anterior.
+
+En `/admin`, aplica el token y abre **Solicitudes de privacidad**. El administrador registra cada correo recibido, su fecha real de recepción y la fecha límite que corresponda. La aplicación asigna una referencia, registra los cambios y muestra los plazos vencidos según el día de Colombia. El cálculo del vencimiento es manual para considerar días hábiles, festivos, solicitudes incompletas y prórrogas; el panel no sustituye esa evaluación. Las consultas tienen un plazo general de 10 días hábiles y los reclamos de 15, con las condiciones y prórrogas de los artículos 14 y 15 de la Ley 1581 de 2012.
+
+El buzón se atiende en Gmail: no hay sincronización, lectura ni envío automático de correos. El operador debe comunicar la referencia, verificar la identidad o representación con información mínima y enviar la respuesta desde el correo oficial. El enlace **Redactar correo al solicitante** prepara un borrador. Para marcar una solicitud **Respondida por correo**, el servidor exige indicar cómo se verificó la identidad, resumir la respuesta y registrar cuándo se envió. Después conserva el caso como consulta sin permitir reescribirlo. No se adjuntan documentos de identidad ni se modifican o eliminan pedidos automáticamente.
+
+Todos los endpoints de seguimiento requieren token administrativo y devuelven `Cache-Control: private, no-store`; no existe un listado público de solicitudes. La migración `20261128180000_privacy_requests` agrega dos tablas a SQLite sin modificar las anteriores. Se muestran las últimas 100 solicitudes y los últimos 30 movimientos por caso. `npm run test:payments` incluye las pruebas de este flujo.
+
 ## Preparación local
 
 1. Usa Node.js 24 y ejecuta `npm ci`. El cliente Prisma se genera automáticamente.
@@ -49,6 +59,9 @@ La migración `20261128150000_payment_receipts` agrega una tabla sin modificar l
 | Ruta | Acceso | Comportamiento |
 | --- | --- | --- |
 | `GET /api/admin/access` | Bearer administrativo | Verifica el token sin devolver datos personales ni permitir caché. |
+| `GET /api/admin/privacy-requests` | Bearer administrativo | Consulta las últimas 100 solicitudes recibidas por correo y su historial de atención. |
+| `POST /api/admin/privacy-requests` | Bearer administrativo | Registra una solicitud recibida en Gmail y asigna una referencia. No envía correos. |
+| `PATCH /api/admin/privacy-requests/:id` | Bearer administrativo | Registra seguimiento e identidad verificada. Exige la versión actual y evidencia de respuesta para cerrar. |
 | `POST /api/orders` | Público, con UUID privado por checkout | Recibe entrega, método, IDs, cantidades y cupón. Calcula importes del catálogo y devuelve la orden, su token y el primer intento, si aplica. |
 | `GET /api/orders` | Bearer administrativo | Lista pedidos con su último intento. |
 | `PATCH /api/orders/:id` | Bearer administrativo | Admite `status`, `carrier` y `trackingNumber` para logística de pedidos aprobados. |
@@ -76,7 +89,7 @@ Los importes de transacciones se devuelven como cadenas de centavos COP. Para la
 
 ## Verificación
 
-`npm run test:payments` crea una base aislada en `work/`, aplica el esquema, ejecuta las pruebas y elimina su propia carpeta temporal. Pasaron las 20 pruebas, incluida la autorización administrativa y los comprobantes: Bre-B, PSE, Bancolombia y Nequi no se aprueban sin un JPG válido, la subida no altera inventario ni aprueba el pago, y cada reintento exige otro comprobante. Un visitante o comprador con token de pedido no puede resolver pagos; sí puede consultar el resultado. Los nuevos defaults de pedido son `PENDING` y `PENDIENTE`.
+`npm run test:payments` crea una base aislada en `work/`, aplica el esquema, ejecuta las pruebas y elimina su propia carpeta temporal. Incluye 27 pruebas de pagos, comprobantes y solicitudes de privacidad: Bre-B, PSE, Bancolombia y Nequi no se aprueban sin un JPG válido, la subida no altera inventario ni aprueba el pago, y cada reintento exige otro comprobante. El seguimiento de privacidad exige acceso administrativo y evidencia de verificación y respuesta, conserva historial y rechaza versiones antiguas. Un visitante o comprador con token de pedido no puede resolver pagos; sí puede consultar el resultado. Los nuevos defaults de pedido son `PENDING` y `PENDIENTE`.
 
 El flujo móvil a 390 × 844 confirmó que un PSE pendiente se recupera tras recargar, que el reintento mantiene el número de pedido y que la aprobación muestra la proforma y vacía el carrito. La consola no registró errores durante el recorrido.
 

@@ -136,3 +136,38 @@ model PaymentEvent {
 
   @@index([transactionId])
 }
+
+model PrivacyRequest {
+  id String @id @default(cuid())
+  reference String @unique
+  kind String
+  requesterName String
+  requesterEmail String
+  summary String
+  receivedAt DateTime
+  dueDate String
+  status String @default("RECIBIDA")
+  identityVerified Boolean @default(false)
+  verificationNote String?
+  responseSummary String?
+  respondedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events PrivacyRequestEvent[]
+
+  @@index([receivedAt])
+  @@index([status])
+}
+
+model PrivacyRequestEvent {
+  id String @id @default(cuid())
+  requestId String
+  request PrivacyRequest @relation(fields: [requestId], references: [id])
+  status String
+  identityVerified Boolean
+  dueDate String
+  note String
+  createdAt DateTime @default(now())
+
+  @@index([requestId])
+}

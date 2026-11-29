@@ -114,6 +114,7 @@ export default function Footer() {
             <h4 className="mb-3 font-serif text-sm font-black text-cine-900">Información de la tienda</h4>
             <ul className="space-y-2 text-zinc-600">
               <li><Link className="hover:underline" href="/privacidad">Política de datos y analítica</Link></li>
+              <li><Link className="hover:underline" href="/privacidad#solicitudes">Solicitudes de privacidad</Link></li>
               <li><Link className="hover:underline" href="/condiciones">Condiciones de compra de prueba</Link></li>
               <li><a className="hover:underline" href="https://sedeelectronica.sic.gov.co/">Protección al consumidor · SIC</a></li>
             </ul>

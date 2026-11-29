@@ -20,7 +20,7 @@ try {
   };
   process.exitCode = run(process.execPath, ["node_modules/prisma/build/index.js", "db", "push", "--skip-generate"], env);
   if (process.exitCode === 0) {
-    process.exitCode = run(process.execPath, ["node_modules/tsx/dist/cli.mjs", "--test", "tests/payments.test.ts"], env);
+    process.exitCode = run(process.execPath, ["node_modules/tsx/dist/cli.mjs", "--test", "tests/payments.test.ts", "tests/privacy-requests.test.ts"], env);
   }
 } finally {
   if (dirname(dir) === root && basename(dir).startsWith("payment-tests-")) {
